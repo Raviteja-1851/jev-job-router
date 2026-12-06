@@ -1,0 +1,82 @@
+[
+  {
+    "id": "nw-1042",
+    "url": "https://jobs.example.com/northwind/ai-engineer",
+    "title": "AI Engineer",
+    "company": "Northwind Labs",
+    "location": "Austin, TX",
+    "locations": ["Austin, TX"],
+    "salaryMax": 140000,
+    "salaryCurrency": "USD",
+    "salaryPeriod": "yearly",
+    "description": "Northwind Labs is a fictional employer. This role builds LLM agents that draft internal reports and query a retrieval index. The work is Python automation around language models. The team is in Austin and the posting is open."
+  },
+  {
+    "id": "dv-17",
+    "url": "https://jobs.example.com/dover/ai-engineer",
+    "title": "AI Engineer",
+    "company": "Dover Sample Co",
+    "location": "Wilmington, DE",
+    "locations": ["Wilmington, DE"],
+    "salaryMax": 125000,
+    "salaryCurrency": "USD",
+    "salaryPeriod": "yearly",
+    "description": "Dover Sample Co is fictional. Wilmington, Delaware. Build retrieval-augmented assistants for a documentation library. Python services, language-model APIs, and internal workflow automation. This sample posting is open and based in Delaware."
+  },
+  {
+    "id": "ber-9",
+    "url": "https://jobs.example.com/berlin/ai-engineer",
+    "title": "AI Engineer",
+    "company": "Spree Fictional GmbH",
+    "location": "Berlin, DE",
+    "locations": ["Berlin, DE"],
+    "salaryMax": 90000,
+    "salaryCurrency": "EUR",
+    "salaryPeriod": "yearly",
+    "description": "Fictional Berlin office only. Build language-model tools for a European product team. This sample is outside the United States and should be skipped even though the region code is DE."
+  },
+  {
+    "id": "pay-3",
+    "url": "https://jobs.example.com/fabrikam/low-pay",
+    "title": "AI Engineer",
+    "company": "Fabrikam Widgets",
+    "location": "Chicago, IL",
+    "locations": ["Chicago, IL"],
+    "salaryMax": 55000,
+    "salaryCurrency": "USD",
+    "salaryPeriod": "yearly",
+    "description": "Fictional Fabrikam Widgets role in Chicago. Build small language-model helpers. The listed maximum is intentionally below a typical floor so the pay gate can be demonstrated."
+  },
+  {
+    "id": "c2c-4",
+    "url": "https://jobs.example.com/contoso/c2c",
+    "title": "AI Engineer",
+    "company": "Contoso Recruiting",
+    "location": "Dallas, TX",
+    "locations": ["Dallas, TX"],
+    "company_segment": "staffing_agency",
+    "description": "Fictional Contoso Recruiting is placing a C2C contract for a client. The sample exists to show the staffing gate. Do not treat it as a direct-hire role."
+  },
+  {
+    "id": "yrs-8",
+    "url": "https://jobs.example.com/adventure/staff-years",
+    "title": "AI Engineer",
+    "company": "Adventure Works Sample",
+    "location": "Seattle, WA",
+    "locations": ["Seattle, WA"],
+    "yearsOfExperienceMin": 2,
+    "salaryMax": 160000,
+    "salaryCurrency": "USD",
+    "salaryPeriod": "yearly",
+    "description": "Fictional Adventure Works sample. Qualifications: 8+ years of programming experience in a relevant language OR 4+ years experience with a PhD. Structured data says 2 years. The posting text is the stricter figure for a candidate without a PhD."
+  },
+  {
+    "id": "thin-1",
+    "url": "https://jobs.example.com/litware/thin",
+    "title": "AI Engineer",
+    "company": "Litware Sample",
+    "location": "Remote - USA",
+    "locations": ["Remote - USA"],
+    "description": "AI role. Details pending."
+  }
+]

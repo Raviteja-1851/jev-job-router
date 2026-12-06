@@ -1,0 +1,73 @@
+# Candidate settings for Jev. Copy to config.yaml and edit.
+# config.yaml is gitignored. Keep real salary targets and employer lists there
+# if you do not want them public. Do not put a phone, email, address, or visa
+# dates in this file.
+
+candidate:
+  # Total professional experience. The prompt and the years gate both use this.
+  years_of_experience: 4
+  # Skip a posting whose minimum is greater than this. 4 means "4+ is OK, 5+ skips".
+  max_acceptable_minimum: 4
+  # Which "or N years with a degree" path the candidate can use: bachelors, masters, or phd.
+  degree: masters
+  needs_sponsorship: true
+  summary: "AI engineer with about 4 years of experience. Strongest work is LLM agents, agentic workflows, retrieval-augmented generation, and automation in Python. Weaker fits: classic ML research, hardware, voice or telephony, data-science-only roles, bioinformatics, generic non-AI software or QA, low-code platforms, and sales or customer-enablement."
+
+pay:
+  # Skip when the listed annual maximum is below this, after currency and period conversion.
+  minimum_usd: 70000
+
+companies:
+  # Whole-word, case-insensitive. Example (leave empty, or uncomment and edit):
+  # exclude:
+  #   - "Contoso Staffing"
+  exclude: []
+
+roles:
+  # Title search the fetch recipe should use. Not a hard gate by themselves.
+  targets:
+    - AI Engineer
+    - Applied AI Engineer
+    - LLM Engineer
+    - Agentic AI Engineer
+    - AI Automation Engineer
+    - Machine Learning Engineer
+    - GenAI Engineer
+    - Generative AI Engineer
+    - AI Solutions Engineer
+
+gates:
+  # New-grad classes and internships at or after this year are skipped.
+  intern_grad_year: 2027
+  # Shorter than this, the description is UNSURE instead of a model call.
+  min_description_chars: 200
+  description_char_limit: 6000
+  resume_word_limit: 2500
+
+ranking:
+  top: 10
+  # Fit is 0-4. Below this, a non-UNSURE model verdict becomes SKIP.
+  fit_apply_min: 2.0
+  # Added to fit when the employer has a sponsorship signal.
+  sponsorship_fit_boost: 0.35
+  # Subtracted when the employer is defense, a utility, or government.
+  defense_penalty: 0.8
+
+model:
+  name: jev-latest
+  # Set a stronger model id to re-ask only when the cheap model returns UNSURE.
+  # Null keeps APPLY/SKIP decisive and leaves UNSURE for a later review.
+  unsure_escalation: null
+  # jev-latest input price, used only for the cost line. Output is free.
+  # About 5,000 input tokens is roughly $0.0002 per posting.
+  input_usd_per_million_tokens: 0.042
+
+h1b:
+  # Populated by: python -m jev_router.h1b_download
+  data_dir: data/h1b
+  years: [2023, 2022, 2021]
+
+paths:
+  # Local only. Never commit the résumé or the decision log.
+  resume: resume.txt
+  log: decisions.jsonl

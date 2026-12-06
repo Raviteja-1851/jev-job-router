@@ -1,14 +1,20 @@
-Tsenta fetch recipe for the apply routine (targeted, USA, <=4 years minimum, fresh).
-Use only the Tsenta MCP connector, never the Tsenta website.
-Always call CallDynamicTool with write_to_file: true so raw postings never enter the model context.
-job_gate.py follows a "Full text:" pointer if the short write_to_file copy is truncated.
+Targeted fetch recipe for Jev (USA, within the configured years ceiling, fresh).
 
-TYPESAFE_API_KEY must already be in the environment. Never print, echo, or log it.
+Use the Tsenta MCP connector, not the Tsenta website. Call it with write_to_file
+so raw postings stay on disk and out of the model context. jev follows a
+"Full text:" pointer when that short copy is truncated.
+
+TYPESAFE_API_KEY must already be in the environment. Jev reads only that
+variable. Never print, echo, or log it.
+
+Copy config.example.yaml to config.yaml first. The title search below matches
+roles.targets in that example. Years, pay, excluded employers, and sponsorship
+come from the config, not from this file.
 
 ------------------------------------------------
 1) Recommendations (one call)
 ------------------------------------------------
-namespace: user-Tsenta
+namespace: Tsenta
 toolName:  get-job-recommendations
 write_to_file: true
 arguments:
@@ -27,72 +33,75 @@ arguments:
   "autoApplyOnly": true
 }
 
-FRESHNESS (rule): newest jobs only. Start with "datePosted": "6h". If it parses to fewer than 20 jobs, rerun with "24h". If still fewer than 20, rerun with "7d" (sort newest) and drop every job whose datePosted is older than 48 hours before ranking. Never go past 48 hours old; if that leaves few jobs, start fewer.
+FRESHNESS: newest jobs only. Start with "datePosted": "6h". If that returns
+fewer than 20 jobs, rerun with "24h". If it is still under 20, rerun with
+"7d" (sort newest) and drop every job whose datePosted is older than 48 hours
+before ranking. Never rank a job older than 48 hours. If that leaves a short
+list, start with the short list.
 
 Save the returned path as REC_FILE.
 
 ------------------------------------------------
-2) Extract job ids (local, no API key, no Jev)
+2) Extract job ids (local, no API key, no model call)
 ------------------------------------------------
-/home/box/jev/.venv/bin/python /home/box/jev/job_gate.py --print-ids "$REC_FILE"
+python -m jev_router --print-ids "$REC_FILE"
 
 Stdout is one compact JSON object: {count, with_id, with_description, ids}.
-Split ids into batches of at most 15 (48,000 description-character budget).
+Split ids into batches of at most 15.
 
 ------------------------------------------------
-3) Full postings (two calls)
+3) Full postings
 ------------------------------------------------
-namespace: user-Tsenta
+namespace: Tsenta
 toolName:  get-jobs-by-ids
 write_to_file: true
 arguments:
 {
-  "jobIds": [<first up to 15 ids>],
+  "jobIds": ["<first up to 15 ids>"],
   "descriptionMaxChars": 3000
 }
-Repeat for the remaining ids. Save paths as DETAILS_1, DETAILS_2.
+Repeat for the remaining ids. Save the paths as DETAILS files.
 
 ------------------------------------------------
-4) Already-started applications (exclude list, three calls)
+4) Already-started applications (exclude list)
 ------------------------------------------------
-namespace: user-Tsenta
+namespace: Tsenta
 toolName:  list-applications
 write_to_file: true
-arguments:
-  page 1: {"filter":"all","limit":100,"page":1,"includeCounts":false}
-  page 2: {"filter":"all","limit":100,"page":2,"includeCounts":false}
-  page 3: {"filter":"all","limit":100,"page":3,"includeCounts":false}
+arguments, one call per page until a page is short:
+  {"filter":"all","limit":100,"page":1,"includeCounts":false}
 
-Save paths as APPS_1, APPS_2, APPS_3. (217 applications currently fit in 3 pages.)
+Save the paths and pass them to --exclude.
 
 ------------------------------------------------
-5) Rank (one local command; this is the only Jev spend)
+5) Rank (the only Jev spend)
 ------------------------------------------------
-/home/box/jev/.venv/bin/python /home/box/jev/job_gate.py \
+python -m jev_router \
   "$DETAILS_1" "$DETAILS_2" "$REC_FILE" \
-  --exclude "$APPS_1" "$APPS_2" "$APPS_3" \
+  --exclude "$APPS_1" "$APPS_2" \
   --top 10
 
 Stdout is a compact table (under 60 lines): verdict, fit, location, company,
 role, required years, sponsorship signal, reason, and job id + URL.
 APPLY rows are listed first (top N, default 10, sorted by fit with a
-sponsorship boost and a defense/utility/gov penalty), then every UNSURE row.
-The calling agent should only manually review UNSURE rows; APPLY and SKIP
-are decisive. A one-line skip-count summary and Jev cost follow.
+sponsorship boost and a defense/utility/government penalty), then every
+UNSURE row. Review UNSURE rows. APPLY and SKIP are decisive.
 
-Do not pass --json in the routine (that dump is large). Start applications
-with the printed job id via apply-to-job.
+Do not pass --json in the routine (that dump is large).
 
-Hard skips (Jev plus cheap Tsenta structured pre-checks): not locatable in
-the USA; minimum required 5+ years (4+ is OK; he has 4 years 6 months; posting text overrides Tsenta structured years if higher; for 'X+ years, or Y+ with a PhD/Master's' use a Master's alternative if offered, otherwise the non-PhD number; if structured and text years conflict and the text is truncated/unclear, mark UNSURE, not APPLY);
-Staff/Principal/Lead/Manager/Director/Architect (Senior OK only if min<=4);
-PhD required; US citizen / US-person / clearance / no-sponsorship;
+Hard skips, from the deterministic gates and from Jev:
+not locatable in the USA; minimum years above the configured ceiling
+(posting text overrides the structured minimum when the text is higher;
+degree alternatives follow candidate.degree; a truncated years conflict is
+UNSURE, not APPLY); Staff/Principal/Lead/Manager/Director/Architect (Senior
+is OK only at or under the ceiling); PhD required when the candidate has no
+PhD; sponsorship / citizenship / clearance when needs_sponsorship is true;
 staffing agency, C2C, contract-to-hire, or a staffing twin of a role already
-in his applications; internships and new-grad classes of 2027+; hardware/CAD/
-GPU-infra, voice/telephony, data-science-only, bioinformatics, generic non-AI
-SWE/QA, Power Platform/low-code, GTM/sales/customer-enablement; pay max under
-$70k; Wipro; closed/expired; already in Tsenta applications; missing posting
-text. Defense, utilities, and government/federal contractors are deprioritized,
-not skipped, for that reason alone. UNSURE is used only when evidence is
-missing or conflicting (including a missing, cut-off, or placeholder
-job description too short to judge).
+excluded; internships and new-grad classes from intern_grad_year on;
+hardware/CAD/GPU-infra, voice/telephony, data-science-only, bioinformatics,
+generic non-AI software/QA, low-code, or GTM/sales; pay max under the
+configured floor; employers on the exclude list; closed or expired; already
+in the exclude list; missing posting text. Defense, utilities, and
+government contractors are ranked lower, not skipped for that reason alone.
+UNSURE is only for missing or conflicting evidence, including a description
+too short to judge.

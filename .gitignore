@@ -1,5 +1,22 @@
 __pycache__/
 *.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+
+# Secrets and local configuration. Commit the *.example files only.
 .env
+.env.*
+!.env.example
+config.yaml
+
+# Local inputs and outputs. Never commit a résumé, decision log, or USCIS dump.
+resume.txt
+resume_*.txt
 *.jsonl
+data/
 h1b/

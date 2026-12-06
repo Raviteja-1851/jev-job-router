@@ -1,8 +1,11 @@
 """Local lookup against USCIS H-1B Employer Data Hub CSVs.
 
-No network calls. Employer names are normalized (lowercase, punctuation
-stripped, trailing legal suffixes removed) and then matched exactly, or
-fuzzily with rapidfuzz when no exact match exists.
+No network calls. Download the CSVs with ``python -m jev_router.h1b_download``.
+Employer names are normalized (lowercase, punctuation stripped, trailing legal
+suffixes removed) and then matched exactly, by a token-prefix family
+(``amazon`` matches ``amazon com services`` and does not match ``american``),
+or fuzzily with rapidfuzz when no exact match exists. Fuzzy hits must still
+share a token prefix so short or unrelated names do not false-match.
 """
 
 from __future__ import annotations
@@ -15,7 +18,7 @@ from pathlib import Path
 
 from rapidfuzz import fuzz, process
 
-DEFAULT_H1B_DIR = Path("/home/box/jev/h1b")
+DEFAULT_H1B_DIR = Path("data/h1b")
 DEFAULT_YEARS = (2023, 2022, 2021)
 FUZZY_CUTOFF = 95
 # Very short normalized names are only allowed to match exactly.
@@ -88,7 +91,9 @@ class EmployerRecord:
 class H1BIndex:
     """In-memory employer approval index for the most recent available FY files."""
 
-    def __init__(self, data_dir: Path | str = DEFAULT_H1B_DIR, years: tuple[int, ...] = DEFAULT_YEARS):
+    def __init__(
+        self, data_dir: Path | str = DEFAULT_H1B_DIR, years: tuple[int, ...] = DEFAULT_YEARS
+    ):
         self.data_dir = Path(data_dir)
         self.years = tuple(years)
         self.by_normalized: dict[str, EmployerRecord] = {}
@@ -139,7 +144,9 @@ class H1BIndex:
         # Approvals are summed across the family; the display name is the largest entity.
         if rec is None and (len(key) >= 6 or " " in key):
             prefix = key + " "
-            family = [self.by_normalized[k] for k in self._choices if k == key or k.startswith(prefix)]
+            family = [
+                self.by_normalized[k] for k in self._choices if k == key or k.startswith(prefix)
+            ]
             if family:
                 best = max(family, key=lambda r: r.approvals_recent)
                 rec = EmployerRecord(
@@ -159,7 +166,9 @@ class H1BIndex:
             if hit is not None:
                 match_key, score, _ = hit
                 if len(match_key) >= MIN_FUZZY_CHARS and (
-                    match_key == key or match_key.startswith(key + " ") or key.startswith(match_key + " ")
+                    match_key == key
+                    or match_key.startswith(key + " ")
+                    or key.startswith(match_key + " ")
                 ):
                     rec = self.by_normalized[match_key]
                 else:
