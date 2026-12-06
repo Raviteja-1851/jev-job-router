@@ -1,0 +1,2 @@
+typesafe-sdk==0.7.6
+rapidfuzz==3.14.7
